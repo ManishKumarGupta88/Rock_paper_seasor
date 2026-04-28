@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rock Paper Scissors</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: #f5f7fb;
+        }
+        .container {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            text-align: center;
+            width: min(420px, 100%);
+        }
+        h1 {
+            margin-top: 0;
+        }
+        .choices {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        button {
+            flex: 1;
+            padding: 16px 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        .results {
+            margin-top: 18px;
+            min-height: 80px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Rock Paper Scissors</h1>
+        <p>Choose one and see if you can beat the computer.</p>
+
+        <div class="choices">
+            <button onclick="play('rock')">Rock</button>
+            <button onclick="play('paper')">Paper</button>
+            <button onclick="play('scissors')">Scissors</button>
+        </div>
+
+        <div class="results" id="results">
+            <p>Select a move to start.</p>
+        </div>
+    </div>
+
+    <script>
+        async function play(choice) {
+            const response = await fetch('/play', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ choice })
+            });
+
+            const data = await response.json();
+            const results = document.getElementById('results');
+
+            if (!response.ok) {
+                results.innerHTML = `<p style="color:red">${data.error || 'Something went wrong.'}</p>`;
+                return;
+            }
+
+            results.innerHTML = `
+                <p><strong>You:</strong> ${data.player}</p>
+                <p><strong>Computer:</strong> ${data.computer}</p>
+                <p><strong>Result:</strong> ${data.result.toUpperCase()}</p>
+            `;
+        }
+    </script>
+</body>
+</html>
